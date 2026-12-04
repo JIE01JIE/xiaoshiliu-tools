@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>小石榴工具箱</title>
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+}
+body {
+  background: linear-gradient(135deg, #f0f4f8, #e6edf7);
+  padding: 30px 16px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+h1 {
+  font-size: 24px;
+  color: #1e293b;
+  margin-bottom: 22px;
+  font-weight: 600;
+}
+.tab-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #cbd5e1;
+  color: #334155;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+.tab-btn:hover {
+  background: #94a3b8;
+  color: #fff;
+}
+.tab-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+.panel {
+  display: none;
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e2e8f0;
+}
+.panel.show {
+  display: block;
+}
+.info {
+  margin: 8px 0 6px;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 500;
+}
+textarea {
+  width: 100%;
+  height: 180px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 14px;
+  resize: vertical;
+  margin: 6px 0 10px;
+  background: #fcfdff;
+  transition: border-color 0.2s;
+}
+textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  margin: 4px;
+}
+button:hover {
+  background: #1d4ed8;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+}
+button.green {
+  background: #10b981;
+}
+button.green:hover {
+  background: #059669;
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+}
+button.gray {
+  background: #64748b;
+}
+button.gray:hover {
+  background: #475569;
+  box-shadow: 0 4px 10px rgba(100, 116, 139, 0.2);
+}
+.param-row {
+  display: flex;
+  gap: 24px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.param-row label {
+  font-size: 14px;
+  color: #334155;
+  font-weight: 500;
+}
+.param-row input {
+  width: 90px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.param-row input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+#matrixOutput, #recombineResult {
+  white-space: pre-wrap;
+  width: 100%;
+  min-height: 220px;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 14px;
+  margin: 8px 0;
+  color: #1e293b;
+}
+.count-info {
+  font-size: 14px;
+  color: #475569;
+  margin-left: 8px;
+}
+.tip {
+  color: #10b981;
+  margin: 8px 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+table {
+  border-collapse: collapse;
+  margin-top: 14px;
+  width: 100%;
+}
+td {
+  border: 1px solid #cbd5e1;
+  padding: 8px 10px;
+  vertical-align: top;
+  background: #ffffff;
+  font-size: 13px;
+}
+.desc {
+  font-size: 13px;
+  color: #64748b;
+  margin-top: 14px;
+  line-height: 1.6;
+}
+.btns-wrap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+  align-items: center;
+}
+h3 {
+  font-size: 18px;
+  color: #1e293b;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+<body>
+<h1>咕咕嘎嘎</h1>
+<div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab(1)">模块1：卖点规格生成表格</button>
+    <button class="tab-btn" onclick="switchTab(2)">模块2：横排矩阵转竖列</button>
+    <button class="tab-btn" onclick="switchTab(3)">模块3：标题错位重组</button>
+</div>
+
+<!-- =========模块1：卖点+规格组合生成器 ========= -->
+<div id="panel1" class="panel show">
+    <h3>卖点 + 规格组合生成</h3>
+    <div class="info">A 标签（一行一个）：</div>
+    <textarea id="listA"></textarea>
+    <div class="info">B 规格（一行一个）：</div>
+    <textarea id="listB"></textarea>
+    <div class="btns-wrap">
+        <button onclick="buildTable()">生成5列表格</button>
+        <button class="green" onclick="sendTableToModule2()">表格文本一键送入模块2</button>
+        <button class="gray" onclick="clearModule1()">清空</button>
+    </div>
+    <div class="tip" id="tip1">✅ 生成后可直接复制粘贴到 Excel</div>
+    <div id="tableResult"></div>
+</div>
+
+<!-- =========模块2：标题横排转竖列 ========= -->
+<div id="panel2" class="panel">
+    <h3>矩阵横排转竖列（支持组间空行）</h3>
+    <div class="param-row">
+        <label>组内行数 n：<input id="nVal" type="number" value="3" min="1"></label>
+        <label>每组列数 m：<input id="mVal" type="number" value="5" min="1"></label>
+    </div>
+    <div class="btns-wrap">
+        <button onclick="fillDemo()">填入示例</button>
+        <button onclick="convert()">转换矩阵</button>
+        <button class="gray" onclick="clearModule2()">清空</button>
+    </div>
+    <p class="info">粘贴区（Excel 复制整块表格）：</p>
+    <textarea id="matrixInput" placeholder="粘贴 tab 分割表格内容..."></textarea>
+    <p class="info">转换结果：</p>
+    <div id="matrixOutput"></div>
+    <div class="btns-wrap">
+        <button onclick="copyMatrixAll()">复制全部</button>
+        <button onclick="downloadTxt()">下载 TXT</button>
+        <button onclick="downloadCsv()">下载 CSV</button>
+        <div class="count-info">共 <span id="totalCnt">0</span> 条</div>
+    </div>
+    <div class="desc">
+        <p>排序逻辑：组→列→行；同标签 n 条规格连续；自动跳过空行。</p>
+    </div>
+</div>
+
+<!-- =========模块3：30字标题错位重组 ========= -->
+<div id="panel3" class="panel">
+    <h3>30 字标题错位重组</h3>
+    <div class="desc">规则：第 1 条前 15 字 + 末条后 15 字；后续每条前 15 字 + 上一条后 15 字</div>
+    <textarea id="recombineInput" placeholder="一行一条标题粘贴进来"></textarea>
+    <div class="btns-wrap">
+        <button onclick="runRecombine()">生成重组标题</button>
+        <button onclick="copyRecombineRes()">复制结果</button>
+        <button class="gray" onclick="clearModule3()">清空</button>
+    </div>
+    <div id="recombineResult"></div>
+</div>
+
+<script>
+let tablePlainText = "";
+// --------顶部tab切换----------
+function switchTab(idx){
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('panel'+idx).classList.add('show');
+    event.target.classList.add('active');
+}
+
+// =========模块1逻辑=========
+const PER_ROW =5;
+function buildTable(){
+    const A = document.getElementById('listA').value.trim().split('\n').filter(Boolean);
+    const B = document.getElementById('listB').value.trim().split('\n').filter(Boolean);
+    const groups = [];
+    for(let a of A){
+        groups.push(B.map(b => a + b));
+    }
+    let html = '<table id="outTable">';
+    let plainLines=[];
+    for(let i=0;i<groups.length;i+=PER_ROW){
+        const slice = groups.slice(i,i+PER_ROW);
+        const maxRow = Math.max(...slice.map(g=>g.length));
+        for(let r=0;r<maxRow;r++){
+            html += '<tr>';
+            let lineCells=[];
+            for(let g of slice){
+                const cell = g[r]??'';
+                html += `<td>${cell}</td>`;
+                lineCells.push(cell);
+            }
+            html += '</tr>';
+            plainLines.push(lineCells.join('\t'));
+        }
+        html += '<tr>'+slice.map(()=>'<td></td>').join('')+'</tr>';
+        plainLines.push('');
+    }
+    html += '</table>';
+    document.getElementById('tableResult').innerHTML = html;
+    tablePlainText = plainLines.join('\n');
+}
+
+function sendTableToModule2(){
+    if(!tablePlainText){alert("请先生成表格！");return;}
+    document.getElementById('matrixInput').value = tablePlainText;
+    switchTab(2);
+}
+
+function clearModule1(){
+    document.getElementById('listA').value='';
+    document.getElementById('listB').value='';
+    document.getElementById('tableResult').innerHTML='';
+    tablePlainText='';
+}
+
+// =========模块2逻辑=========
+const demoText = `特色美食	懒人速食	现货速发	家庭早餐	方便点心
+虾仁干蒸烧麦160g*1袋	虾仁干蒸烧麦160g*1袋	虾仁干蒸烧麦160g*1袋	虾仁干蒸烧麦160g*1袋	虾仁干蒸烧麦160g*1袋
+虾仁干蒸烧麦160g*2袋	虾仁干蒸烧麦160g*2袋	虾仁干蒸烧麦160g*2袋	虾仁干蒸烧麦160g*2袋	虾仁干蒸烧麦160g*2袋
+虾仁干蒸烧麦160g*3袋	虾仁干蒸烧麦160g*3袋	虾仁干蒸烧麦160g*3袋	虾仁干蒸烧麦160g*3袋	虾仁干蒸烧麦160g*3袋
+
+爆款早点	速冻半成品	美味小吃	夜宵优选	家用简餐
+虾仁干蒸烧麦160g*1袋	虾仁干蒸烧麦160g*1袋	虾仁干蒸烧麦160g*1袋	虾仁干蒸烧麦160g*1袋	虾仁干蒸烧麦160g*1袋
+虾仁干蒸烧麦160g*2袋	虾仁干蒸烧麦160g*2袋	虾仁干蒸烧麦160g*2袋	虾仁干蒸烧麦160g*2袋	虾仁干蒸烧麦160g*2袋
+虾仁干蒸烧麦160g*3袋	虾仁干蒸烧麦160g*3袋	虾仁干蒸烧麦160g*3袋	虾仁干蒸烧麦160g*3袋	虾仁干蒸烧麦160g*3袋`;
+
+function fillDemo(){
+    document.getElementById('matrixInput').value = demoText;
+    document.getElementById('matrixOutput').textContent='';
+    document.getElementById('totalCnt').textContent='0';
+}
+
+function convert(){
+    const raw = document.getElementById('matrixInput').value;
+    const n = Number(document.getElementById('nVal').value)||3;
+    const m = Number(document.getElementById('mVal').value)||5;
+    const lines = raw.split('\n');
+    const rows = [];
+    for(let line of lines){
+        const t = line.trim();
+        if(!t) continue;
+        const cols = line.split('\t').map(s=>s.trim());
+        rows.push(cols);
+    }
+    if(rows.length===0){
+        document.getElementById('matrixOutput').textContent='输入内容为空';
+        document.getElementById('totalCnt').textContent='0';
+        return;
+    }
+    const groups=[];
+    for(let i=0;i<rows.length;i+=n){
+        groups.push(rows.slice(i,i+n));
+    }
+    const out=[];
+    for(let g of groups){
+        for(let c=0;c<m;c++){
+            for(let r=0;r<n;r++){
+                const v = g[r]?.[c];
+                if(v) out.push(v);
+            }
+        }
+    }
+    document.getElementById('matrixOutput').textContent = out.join('\n');
+    document.getElementById('totalCnt').textContent = out.length;
+}
+
+function copyMatrixAll(){
+    const txt = document.getElementById('matrixOutput').textContent;
+    if(!txt) return;
+    navigator.clipboard.writeText(txt).then(()=>alert('已复制全部'));
+}
+
+function downloadTxt(){
+    const txt = document.getElementById('matrixOutput').textContent;
+    if(!txt) return;
+    const blob = new Blob([txt],{type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='标题列表.txt';
+    a.click();
+}
+
+function downloadCsv(){
+    const txt = document.getElementById('matrixOutput').textContent;
+    if(!txt) return;
+    const lines = txt.split('\n').map(x=>`"${x.replace(/"/g,'""')}"`);
+    const csv = "\uFEFF"+lines.join('\n');
+    const blob = new Blob([csv],{type:'text/csv;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='标题列表.csv';
+    a.click();
+}
+
+function clearModule2(){
+    document.getElementById('matrixInput').value='';
+    document.getElementById('matrixOutput').textContent='';
+    document.getElementById('totalCnt').textContent='0';
+}
+
+// =========模块3逻辑=========
+function runRecombine(){
+    const raw = document.getElementById('recombineInput').value.trim();
+    const lines = raw.split('\n').filter(x=>x.trim());
+    const res = [];
+    const total = lines.length;
+    if(total < 2){
+        document.getElementById('recombineResult').textContent = "至少需要2条标题！";
+        return;
+    }
+    const t1 = lines[0];
+    const last = lines[total - 1];
+    res.push(t1.slice(0,15) + last.slice(15));
+    for(let i=1;i<total;i++){
+        const curr = lines[i];
+        const prev = lines[i-1];
+        res.push(curr.slice(0,15) + prev.slice(15));
+    }
+    document.getElementById('recombineResult').textContent = res.join('\n');
+}
+
+function copyRecombineRes(){
+    const txt = document.getElementById('recombineResult').textContent;
+    if(!txt) return;
+    navigator.clipboard.writeText(txt).then(()=>alert("已复制！"))
+}
+
+function clearModule3(){
+    document.getElementById('recombineInput').value='';
+    document.getElementById('recombineResult').textContent='';
+}
+</script>
+</body>
+</html>
