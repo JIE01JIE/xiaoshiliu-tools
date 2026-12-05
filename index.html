@@ -230,33 +230,33 @@ h3 {
 </div>
 <h1>🐮 小石榴工具</h1>
 <div class="tab-bar">
-    <button class="tab-btn active" onclick="switchTab(1)">📋 模块1：卖点规格生成表格</button>
-    <button class="tab-btn" onclick="switchTab(2)">🔄 模块2：横排矩阵转竖列</button>
+    <button class="tab-btn active" onclick="switchTab(1)">📋 模块1：卖点规格生成</button>
+    <button class="tab-btn" onclick="switchTab(2)">🔄 模块2：横排规格转竖列</button>
     <button class="tab-btn" onclick="switchTab(3)">✍️ 模块3：标题错位重组</button>
 </div>
 <div id="panel1" class="panel show">
-    <h3>📋 卖点 + 规格组合生成</h3>
+    <h3>📋 卖点 + 规格组合</h3>
     <div class="info">A 卖点（一行一个）：</div>
     <textarea id="listA"></textarea>
     <div class="info">B 规格（一行一个）：</div>
     <textarea id="listB"></textarea>
     <div class="btns-wrap">
-        <button onclick="buildTable()">生成5列表格</button>
-        <button class="green" onclick="copyModule1TableText()">复制表格文本</button>
-        <button class="green" onclick="sendTableToModule2()">表格文本一键送入模块2</button>
+        <button onclick="buildTable()">生成5列规格</button>
+        <button class="green" onclick="copyModule1TableText()">复制全部</button>
+        <button class="green" onclick="sendTableToModule2()">规格转入模块2</button>
         <button class="gray" onclick="clearModule1()">清空</button>
     </div>
     <div id="tableResult"></div>
 </div>
 <div id="panel2" class="panel">
-    <h3>🔄 矩阵横排转竖列（支持组间空行）</h3>
+    <h3>🔄 矩阵规格转竖列（支持组间空行）</h3>
     <div class="param-row">
-        <label>组内行数 n：<input id="nVal" type="number" value="3" min="1"></label>
+        <label>规格数-1 n：<input id="nVal" type="number" value="3" min="1"></label>
         <label>每组列数 m：<input id="mVal" type="number" value="5" min="1"></label>
     </div>
     <div class="btns-wrap">
         <button onclick="fillDemo()">填入示例</button>
-        <button onclick="convert()">转换矩阵</button>
+        <button onclick="convert()">转换规格</button>
         <button class="gray" onclick="clearModule2()">清空</button>
     </div>
     <p class="info">粘贴区（Excel 复制整块表格）：</p>
