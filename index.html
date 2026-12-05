@@ -157,11 +157,38 @@ button.gray:hover {
   color: #4b5563;
   margin-left: 10px;
 }
-.tip {
-  color: #059669;
-  margin: 10px 0;
-  font-size: 14.5px;
-  font-weight: 550;
+/* 复制成功弹窗样式，和截图一致 */
+.toast-success {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #b4f8b4;
+  border: 2px solid #22c55e;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 32px;
+  border-radius: 12px;
+  font-size: 48px;
+  font-weight: bold;
+  color: #111;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 9999;
+  pointer-events: none;
+}
+.check-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  font-weight: bold;
 }
 table {
   border-collapse: collapse;
@@ -197,13 +224,16 @@ h3 {
 </style>
 </head>
 <body>
+<div id="successToast" class="toast-success">
+  <div class="check-circle">✓</div>
+  <span>复制成功</span>
+</div>
 <h1>🐮 小石榴工具</h1>
 <div class="tab-bar">
     <button class="tab-btn active" onclick="switchTab(1)">📋 模块1：卖点规格生成表格</button>
     <button class="tab-btn" onclick="switchTab(2)">🔄 模块2：横排矩阵转竖列</button>
     <button class="tab-btn" onclick="switchTab(3)">✍️ 模块3：标题错位重组</button>
 </div>
-<!-- =========模块1：卖点+规格组合生成器 ========= -->
 <div id="panel1" class="panel show">
     <h3>📋 卖点 + 规格组合生成</h3>
     <div class="info">A 卖点（一行一个）：</div>
@@ -216,10 +246,8 @@ h3 {
         <button class="green" onclick="sendTableToModule2()">表格文本一键送入模块2</button>
         <button class="gray" onclick="clearModule1()">清空</button>
     </div>
-    <div class="tip" id="tip1">✅ 生成后可直接复制粘贴到 Excel</div>
     <div id="tableResult"></div>
 </div>
-<!-- =========模块2：标题横排转竖列 ========= -->
 <div id="panel2" class="panel">
     <h3>🔄 矩阵横排转竖列（支持组间空行）</h3>
     <div class="param-row">
@@ -245,7 +273,6 @@ h3 {
         <p>排序逻辑：组→列→行；同卖点 n 条规格连续；自动跳过空行。</p>
     </div>
 </div>
-<!-- =========模块3：30字标题错位重组 ========= -->
 <div id="panel3" class="panel">
     <h3>✍️ 30 字标题错位重组</h3>
     <div class="desc">规则：第 1 条前 15 字 + 末条后 15 字；后续每条前 15 字 + 上一条后 15 字</div>
@@ -259,14 +286,19 @@ h3 {
 </div>
 <script>
 let tablePlainText = "";
-// --------顶部tab切换----------
+function showSuccessToast() {
+  const toast = document.getElementById('successToast');
+  toast.style.opacity = '1';
+  setTimeout(() => {
+    toast.style.opacity = '0';
+  }, 1200);
+}
 function switchTab(idx){
     document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
     document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
     document.getElementById('panel'+idx).classList.add('show');
     event.target.classList.add('active');
 }
-// =========模块1逻辑=========
 const PER_ROW =5;
 function buildTable(){
     const A = document.getElementById('listA').value.trim().split('\n').filter(Boolean);
@@ -299,11 +331,17 @@ function buildTable(){
     tablePlainText = plainLines.join('\n');
 }
 function copyModule1TableText(){
-    if(!tablePlainText){alert("请先生成表格！");return;}
-    navigator.clipboard.writeText(tablePlainText).then(()=>alert('模块1表格文本已复制'));
+    if(!tablePlainText){
+        alert("请先生成表格！");
+        return;
+    }
+    navigator.clipboard.writeText(tablePlainText).then(()=>showSuccessToast());
 }
 function sendTableToModule2(){
-    if(!tablePlainText){alert("请先生成表格！");return;}
+    if(!tablePlainText){
+        alert("请先生成表格！");
+        return;
+    }
     document.getElementById('matrixInput').value = tablePlainText;
     switchTab(2);
 }
@@ -313,7 +351,6 @@ function clearModule1(){
     document.getElementById('tableResult').innerHTML='';
     tablePlainText='';
 }
-// =========模块2逻辑=========
 const demoText = `特色美食	懒人速食	现货速发	家庭早餐	方便点心
 虾仁干蒸烧麦160g*1袋	虾仁干蒸烧麦160g*1袋	虾仁干蒸烧麦160g*1袋	虾仁干蒸烧麦160g*1袋	虾仁干蒸烧麦160g*1袋
 虾仁干蒸烧麦160g*2袋	虾仁干蒸烧麦160g*2袋	虾仁干蒸烧麦160g*2袋	虾仁干蒸烧麦160g*2袋	虾仁干蒸烧麦160g*2袋
@@ -363,7 +400,7 @@ function convert(){
 function copyMatrixAll(){
     const txt = document.getElementById('matrixOutput').textContent;
     if(!txt) return;
-    navigator.clipboard.writeText(txt).then(()=>alert('已复制全部'));
+    navigator.clipboard.writeText(txt).then(()=>showSuccessToast());
 }
 function downloadTxt(){
     const txt = document.getElementById('matrixOutput').textContent;
@@ -390,7 +427,6 @@ function clearModule2(){
     document.getElementById('matrixOutput').textContent='';
     document.getElementById('totalCnt').textContent='0';
 }
-// =========模块3逻辑=========
 function runRecombine(){
     const raw = document.getElementById('recombineInput').value.trim();
     const lines = raw.split('\n').filter(x=>x.trim());
@@ -413,7 +449,7 @@ function runRecombine(){
 function copyRecombineRes(){
     const txt = document.getElementById('recombineResult').textContent;
     if(!txt) return;
-    navigator.clipboard.writeText(txt).then(()=>alert("已复制！"))
+    navigator.clipboard.writeText(txt).then(()=>showSuccessToast());
 }
 function clearModule3(){
     document.getElementById('recombineInput').value='';
