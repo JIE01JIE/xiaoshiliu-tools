@@ -230,7 +230,7 @@ h3 {
 </div>
 <h1>🐮 小石榴工具</h1>
 <div class="tab-bar">
-    <button class="tab-btn active" onclick="switchTab(1)">📋 模块1：卖点规格生成</button>
+    <button class="tab-btn active" onclick="switchTab(1)">📋 模块1：卖点 + 规格组合</button>
     <button class="tab-btn" onclick="switchTab(2)">🔄 模块2：横排规格转竖列</button>
     <button class="tab-btn" onclick="switchTab(3)">✍️ 模块3：标题错位重组</button>
 </div>
@@ -268,8 +268,12 @@ h3 {
     </div>
 </div>
 <div id="panel3" class="panel">
-    <h3>✍️ 30 字标题错位重组</h3>
-    <div class="desc">规则：第 1 条前 15 字 + 末条后 15 字；后续每条前 15 字 + 上一条后 15 字</div>
+    <h3>✍️ 标题错位重组</h3>
+    <div class="param-row">
+        <label>取前多少字：<input id="takeFront" type="number" value="15" min="1"></label>
+        <label>取后多少字：<input id="takeBack" type="number" value="15" min="1"></label>
+    </div>
+    <div class="desc">规则：第1条【前N字】+末条【后M字】；后续每条【前N字】+上一条【后M字】</div>
     <textarea id="recombineInput" placeholder="一行一条标题粘贴进来"></textarea>
     <div class="btns-wrap">
         <button onclick="runRecombine()">生成重组标题</button>
@@ -391,6 +395,8 @@ function clearModule2(){
 function runRecombine(){
     const raw = document.getElementById('recombineInput').value.trim();
     const lines = raw.split('\n').filter(x=>x.trim());
+    const takeFront = Number(document.getElementById('takeFront').value)||15;
+    const takeBack = Number(document.getElementById('takeBack').value)||15;
     const res = [];
     const total = lines.length;
     if(total < 2){
@@ -399,11 +405,13 @@ function runRecombine(){
     }
     const t1 = lines[0];
     const last = lines[total - 1];
-    res.push(t1.slice(0,15) + last.slice(15));
+    // 第一条：第一条前N + 最后一条后M
+    res.push(t1.slice(0,takeFront) + last.slice(-takeBack));
     for(let i=1;i<total;i++){
         const curr = lines[i];
         const prev = lines[i-1];
-        res.push(curr.slice(0,15) + prev.slice(15));
+        // 后续：当前前N + 上一条后M
+        res.push(curr.slice(0,takeFront) + prev.slice(-takeBack));
     }
     document.getElementById('recombineResult').textContent = res.join('\n');
 }
