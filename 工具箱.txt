@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>小石榴工具</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+}
+body {
+  background: linear-gradient(135deg, #f3f7ff, #e9f0fc);
+  padding: 36px 18px;
+  max-width: 1220px;
+  margin: 0 auto;
+}
+h1 {
+  font-size: 26px;
+  color: #111827;
+  margin-bottom: 24px;
+  font-weight: 650;
+  letter-spacing: 0.3px;
+}
+.tab-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 11px 22px;
+  border: none;
+  border-radius: 12px;
+  background: #e2e8f0;
+  color: #334155;
+  cursor: pointer;
+  font-size: 14.5px;
+  font-weight: 550;
+  transition: all 0.25s ease;
+}
+.tab-btn:hover {
+  background: #cbd5e1;
+  transform: translateY(-1px);
+}
+.tab-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+}
+.panel {
+  display: none;
+  background: #ffffff;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  border: 1px solid #e5e7eb;
+}
+.panel.show {
+  display: block;
+}
+.info {
+  margin: 10px 0 8px;
+  color: #4b5563;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+textarea {
+  width: 100%;
+  height: 190px;
+  padding: 13px 15px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  font-size: 14.5px;
+  resize: vertical;
+  margin: 6px 0 12px;
+  background: #fafbfc;
+  transition: border-color 0.22s, box-shadow 0.22s;
+}
+textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 11px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14.5px;
+  font-weight: 550;
+  transition: all 0.2s ease;
+  margin: 4px;
+}
+button:hover {
+  background: #1d4ed8;
+  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.22);
+  transform: translateY(-1px);
+}
+button.green {
+  background: #10b981;
+}
+button.green:hover {
+  background: #059669;
+  box-shadow: 0 5px 12px rgba(16, 185, 129, 0.22);
+}
+button.gray {
+  background: #6b7280;
+}
+button.gray:hover {
+  background: #4b5563;
+  box-shadow: 0 5px 12px rgba(107, 114, 128, 0.2);
+}
+.param-row {
+  display: flex;
+  gap: 28px;
+  margin: 14px 0;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.param-row label {
+  font-size: 14.5px;
+  color: #374151;
+  font-weight: 500;
+}
+.param-row input {
+  width: 96px;
+  padding: 9px 11px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 14.5px;
+  background: #fafbfc;
+}
+.param-row input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+#matrixOutput, #recombineResult {
+  white-space: pre-wrap;
+  width: 100%;
+  min-height: 230px;
+  padding: 15px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: #f8fafc;
+  font-size: 14.5px;
+  margin: 9px 0;
+  color: #1f2937;
+}
+.count-info {
+  font-size: 14.5px;
+  color: #4b5563;
+  text-align: left;
+}
+/* 复制成功弹窗样式，和截图一致 */
+.toast-success {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #b4f8b4;
+  border: 2px solid #22c55e;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 32px;
+  border-radius: 12px;
+  font-size: 48px;
+  font-weight: bold;
+  color: #111;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 9999;
+  pointer-events: none;
+}
+.check-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  font-weight: bold;
+}
+table {
+  border-collapse: collapse;
+  margin-top: 16px;
+  width: 100%;
+}
+td {
+  border: 1px solid #d1d5db;
+  padding: 9px 11px;
+  vertical-align: top;
+  background: #ffffff;
+  font-size: 13.5px;
+}
+.desc {
+  font-size: 13.5px;
+  color: #6b7280;
+  margin-top: 16px;
+  line-height: 1.7;
+}
+.btns-wrap {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+  align-items: center;
+}
+h3 {
+  font-size: 19px;
+  color: #111827;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+<div id="successToast" class="toast-success">
+  <div class="check-circle">✓</div>
+  <span>复制成功</span>
+</div>
+<h1>🐮 小石榴工具</h1>
+<div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab(1)">📋 模块1：卖点规格生成</button>
+    <button class="tab-btn" onclick="switchTab(2)">🔄 模块2：横排规格转竖列</button>
+    <button class="tab-btn" onclick="switchTab(3)">✍️ 模块3：标题错位重组</button>
+</div>
+<div id="panel1" class="panel show">
+    <h3>📋 卖点 + 规格组合</h3>
+    <div class="info">A 卖点（一行一个）：</div>
+    <textarea id="listA"></textarea>
+    <div class="info">B 规格（一行一个）：</div>
+    <textarea id="listB"></textarea>
+    <div class="btns-wrap">
+        <button onclick="buildTable()">生成5列规格</button>
+        <button class="green" onclick="copyModule1TableText()">复制全部</button>
+        <button class="green" onclick="sendTableToModule2()">规格转入模块2</button>
+        <button class="gray" onclick="clearModule1()">清空</button>
+    </div>
+    <div id="tableResult"></div>
+</div>
+<div id="panel2" class="panel">
+    <h3>🔄 矩阵规格转竖列（支持组间空行）</h3>
+    <div class="param-row">
+        <label>规格数-1 n：<input id="nVal" type="number" value="3" min="1"></label>
+        <label>每组列数 m：<input id="mVal" type="number" value="5" min="1"></label>
+    </div>
+    <p class="info">粘贴区（Excel 复制整块表格）：</p>
+    <textarea id="matrixInput" placeholder="粘贴 tab 分割表格内容..."></textarea>
+    <div class="btns-wrap">
+        <button onclick="convert()">转换规格</button>
+        <button onclick="copyMatrixAll()">复制全部</button>
+        <button class="gray" onclick="clearModule2()">清空</button>
+    </div>
+    <p class="info">转换结果：<span id="totalCnt">0</span> 条</p>
+    <div id="matrixOutput"></div>
+    <div class="desc">
+        <p>排序逻辑：组→列→行；同卖点 n 条规格连续；自动跳过空行。</p>
+    </div>
+</div>
+<div id="panel3" class="panel">
+    <h3>✍️ 标题错位重组</h3>
+    <div class="param-row">
+        <label>取前多少字：<input id="takeFront" type="number" value="15" min="1"></label>
+        <label>取后多少字：<input id="takeBack" type="number" value="15" min="1"></label>
+    </div>
+    <div class="desc">规则：第1条【前N字】+末条【后M字】；后续每条【前N字】+上一条【后M字】</div>
+    <textarea id="recombineInput" placeholder="一行一条标题粘贴进来"></textarea>
+    <div class="btns-wrap">
+        <button onclick="runRecombine()">生成重组标题</button>
+        <button onclick="copyRecombineRes()">复制结果</button>
+        <button class="gray" onclick="clearModule3()">清空</button>
+    </div>
+    <div id="recombineResult"></div>
+</div>
+<script>
+let tablePlainText = "";
+function showSuccessToast() {
+  const toast = document.getElementById('successToast');
+  toast.style.opacity = '1';
+  setTimeout(() => {
+    toast.style.opacity = '0';
+  }, 1200);
+}
+function switchTab(idx){
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('panel'+idx).classList.add('show');
+    event.target.classList.add('active');
+}
+const PER_ROW =5;
+function buildTable(){
+    const A = document.getElementById('listA').value.trim().split('\n').filter(Boolean);
+    const B = document.getElementById('listB').value.trim().split('\n').filter(Boolean);
+    const groups = [];
+    for(let a of A){
+        groups.push(B.map(b => a + b));
+    }
+    let html = '<table id="outTable">';
+    let plainLines=[];
+    for(let i=0;i<groups.length;i+=PER_ROW){
+        const slice = groups.slice(i,i+PER_ROW);
+        const maxRow = Math.max(...slice.map(g=>g.length));
+        for(let r=0;r<maxRow;r++){
+            html += '<tr>';
+            let lineCells=[];
+            for(let g of slice){
+                const cell = g[r]??'';
+                html += `<td>${cell}</td>`;
+                lineCells.push(cell);
+            }
+            html += '</tr>';
+            plainLines.push(lineCells.join('\t'));
+        }
+        html += '<tr>'+slice.map(()=>'<td></td>').join('')+'</tr>';
+        plainLines.push('');
+    }
+    html += '</table>';
+    document.getElementById('tableResult').innerHTML = html;
+    tablePlainText = plainLines.join('\n');
+}
+function copyModule1TableText(){
+    if(!tablePlainText){
+        alert("请先生成表格！");
+        return;
+    }
+    navigator.clipboard.writeText(tablePlainText).then(()=>showSuccessToast());
+}
+function sendTableToModule2(){
+    if(!tablePlainText){
+        alert("请先生成表格！");
+        return;
+    }
+    document.getElementById('matrixInput').value = tablePlainText;
+    switchTab(2);
+}
+function clearModule1(){
+    document.getElementById('listA').value='';
+    document.getElementById('listB').value='';
+    document.getElementById('tableResult').innerHTML='';
+    tablePlainText='';
+}
+function convert(){
+    const raw = document.getElementById('matrixInput').value;
+    const n = Number(document.getElementById('nVal').value)||3;
+    const m = Number(document.getElementById('mVal').value)||5;
+    const lines = raw.split('\n');
+    const rows = [];
+    for(let line of lines){
+        const t = line.trim();
+        if(!t) continue;
+        const cols = line.split('\t').map(s=>s.trim());
+        rows.push(cols);
+    }
+    if(rows.length===0){
+        document.getElementById('matrixOutput').textContent='输入内容为空';
+        document.getElementById('totalCnt').textContent='0';
+        return;
+    }
+    const groups=[];
+    for(let i=0;i<rows.length;i+=n){
+        groups.push(rows.slice(i,i+n));
+    }
+    const out=[];
+    for(let g of groups){
+        for(let c=0;c<m;c++){
+            for(let r=0;r<n;r++){
+                const v = g[r]?.[c];
+                if(v) out.push(v);
+            }
+        }
+    }
+    document.getElementById('matrixOutput').textContent = out.join('\n');
+    document.getElementById('totalCnt').textContent = out.length;
+}
+function copyMatrixAll(){
+    const txt = document.getElementById('matrixOutput').textContent;
+    if(!txt) return;
+    navigator.clipboard.writeText(txt).then(()=>showSuccessToast());
+}
+function clearModule2(){
+    document.getElementById('matrixInput').value='';
+    document.getElementById('matrixOutput').textContent='';
+    document.getElementById('totalCnt').textContent='0';
+}
+function runRecombine(){
+    const raw = document.getElementById('recombineInput').value.trim();
+    const lines = raw.split('\n').filter(x=>x.trim());
+    const takeFront = Number(document.getElementById('takeFront').value)||15;
+    const takeBack = Number(document.getElementById('takeBack').value)||15;
+    const res = [];
+    const total = lines.length;
+    if(total < 2){
+        document.getElementById('recombineResult').textContent = "至少需要2条标题！";
+        return;
+    }
+    const t1 = lines[0];
+    const last = lines[total - 1];
+    // 第一条：第一条前N + 最后一条后M
+    res.push(t1.slice(0,takeFront) + last.slice(-takeBack));
+    for(let i=1;i<total;i++){
+        const curr = lines[i];
+        const prev = lines[i-1];
+        // 后续：当前前N + 上一条后M
+        res.push(curr.slice(0,takeFront) + prev.slice(-takeBack));
+    }
+    document.getElementById('recombineResult').textContent = res.join('\n');
+}
+function copyRecombineRes(){
+    const txt = document.getElementById('recombineResult').textContent;
+    if(!txt) return;
+    navigator.clipboard.writeText(txt).then(()=>showSuccessToast());
+}
+function clearModule3(){
+    document.getElementById('recombineInput').value='';
+    document.getElementById('recombineResult').textContent='';
+}
+</script>
+</body>
+</html>
