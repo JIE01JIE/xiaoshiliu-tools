@@ -238,7 +238,7 @@ h3 {
     <h3>📋 卖点 + 规格组合</h3>
     <div class="info">A 卖点（一行一个）：</div>
     <textarea id="listA"></textarea>
-    <div class="info">B 规格（一行一个）：</div>
+    <div class="info">B 规格（一行一个，可不填）：</div>
     <textarea id="listB"></textarea>
     <div class="btns-wrap">
         <button onclick="buildTable()">生成5列规格</button>
@@ -301,10 +301,23 @@ const PER_ROW =5;
 function buildTable(){
     const A = document.getElementById('listA').value.trim().split('\n').filter(Boolean);
     const B = document.getElementById('listB').value.trim().split('\n').filter(Boolean);
-    const groups = [];
-    for(let a of A){
-        groups.push(B.map(b => a + b));
+    if(A.length===0){
+        alert("请填写A卖点内容");
+        return;
     }
+    const groups = [];
+    if(B.length>0){
+        // AB都有，执行组合 A+B
+        for(let a of A){
+            groups.push(B.map(b => a + b));
+        }
+    }else{
+        // B为空，直接每组就是A单条
+        for(let a of A){
+            groups.push([a]);
+        }
+    }
+
     let html = '<table id="outTable">';
     let plainLines=[];
     for(let i=0;i<groups.length;i+=PER_ROW){
